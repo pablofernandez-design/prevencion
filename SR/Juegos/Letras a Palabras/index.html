@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letras a Palabras · Prototipo</title>
+<style>
+  @font-face{font-family:"Aeonik";src:local("Aeonik Medium"),local("Aeonik-Medium");font-weight:500}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:"Aeonik",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#E9EEED}
+  /* Lienzo para mobile y tablet: el device se centra y se escala para caber */
+  .stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+  .scaler{position:absolute;left:50%;top:calc(50% - 26px);transform-origin:center center}
+  .device{background:#1B1F1E;box-shadow:0 24px 60px rgba(0,0,0,.25),inset 0 0 0 2px #3A403F;position:relative}
+  .device .screen{overflow:hidden;background:#fff;position:relative}
+  .device iframe{display:block;border:0;width:100%;height:100%}
+  .device.mobile{padding:14px;border-radius:58px}
+  .device.mobile .screen{width:390px;height:844px;border-radius:44px}
+  .device.mobile .screen{display:flex;flex-direction:column}
+  .device.mobile iframe{flex:1;height:auto}
+  .status{display:none}
+  .device.mobile .status{display:flex;flex:none;height:47px;align-items:center;justify-content:space-between;padding:6px 30px 0 44px;background:#fff;font-size:16px;font-weight:500;color:#000;position:relative}
+  .status .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+  .status .icons{display:flex;gap:6px;align-items:center}
+  .status .bat{width:25px;height:12px;border:1.5px solid #000;border-radius:4px;padding:1.5px}.status .bat i{display:block;height:100%;width:80%;background:#000;border-radius:1.5px}
+  .device.tablet{padding:22px;border-radius:40px}
+  .device.tablet .screen{width:744px;height:1133px;border-radius:20px}
+  /* Desktop: pantalla completa, sin device */
+  body.desktop{background:#fff}
+  body.desktop .stage{display:block}
+  body.desktop .scaler{position:static}
+  body.desktop .scaler,body.desktop .device,body.desktop .screen{width:100%!important;height:100%!important;transform:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;background:none}
+  /* Selector de device flotante */
+  .switch{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(27,31,30,.88);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .switch button{border:0;background:none;color:#E6ECEB;font:inherit;font-size:14px;font-weight:500;height:36px;padding:0 16px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .switch button svg{width:18px;height:18px}
+  .switch button[aria-pressed="true"]{background:#fff;color:#004039}
+  .switch button:focus-visible{outline:3px solid #F0A500;outline-offset:2px}
+  body.desktop .switch{opacity:.35;transition:opacity .2s}
+  body.desktop .switch:hover,body.desktop .switch:focus-within{opacity:1}
+</style>
+</head>
+<body>
+<div class="stage"><div class="scaler" id="scaler">
+  <div class="device" id="device"><div class="screen">
+    <div class="status" aria-hidden="true"><span>9:41</span><span class="island"></span><span class="icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="bat"><i></i></span></span></div>
+    <iframe id="frame" title="Prototipo Letras a Palabras"></iframe></div></div>
+</div></div>
+
+<nav class="switch" aria-label="Device">
+  <button data-d="mobile"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke="currentColor" stroke-width="1.5"/></svg>Mobile</button>
+  <button data-d="tablet"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="2.5" width="17" height="19" rx="2.5" stroke="currentColor" stroke-width="1.5"/></svg>Tablet</button>
+  <button data-d="desktop"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4" width="19" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20.5h8M12 17v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Desktop</button>
+</nav>
+
+<script>
+  const frame = document.getElementById('frame');
+  const device = document.getElementById('device');
+  const scaler = document.getElementById('scaler');
+  const DEVICES = ['mobile', 'tablet', 'desktop'];
+  let current = null;
+
+  function fit() {
+    if (current === 'desktop') return;
+    const w = device.offsetWidth, h = device.offsetHeight;
+    const margin = 32, bottomBar = 84;
+    const s = Math.min(1, (innerWidth - margin * 2) / w, (innerHeight - margin - bottomBar) / h);
+    scaler.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+
+  function show(d) {
+    if (!DEVICES.includes(d)) d = 'mobile';
+    if (d === current) return;
+    current = d;
+    scaler.style.transform = '';
+    document.body.className = d;
+    device.className = 'device ' + d;
+    frame.src = d + '.html';
+    document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
+    if (location.hash !== '#' + d) history.replaceState(null, '', '#' + d);
+    requestAnimationFrame(fit);
+  }
+
+  document.querySelector('.switch').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) show(b.dataset.d);
+  });
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1) || 'mobile');
+</script>
+</body>
+</html>
