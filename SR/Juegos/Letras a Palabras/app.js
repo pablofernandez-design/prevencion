@@ -92,7 +92,7 @@ function renderHome() {
       <p>Descubre 8 palabras con 7 letras. Un rato para ejercitar el lenguaje y la memoria.</p></div>`;
   const points = `<section class="points-card" aria-label="Tus puntos">
       <div class="top">${coin(52)}<div><b>${state.totalPoints} puntos</b><span>acumulados en ${state.totalGames} partidas</span></div></div>
-      <div class="rule">Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas.</div>
+      <div class="rule">Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas sin usar pistas.</div>
       <button class="link" type="button">Ver todas mis partidas <img src="assets/chevron-white.svg" alt=""></button></section>`;
   const nueva = `<section class="acard"><span class="over">Nueva partida</span>
       <p>8 palabras por descubrir. La letra central va en todas y puedes probar las veces que quieras.</p>
@@ -237,8 +237,11 @@ function fitCasillas() {
 }
 
 /* ---------- resultado ---------- */
-function resultCopy(k) {
-  if (k === 8) return { t: '¡Perfecto!', s: 'Has acertado las 8 palabras.', pts: 2 };
+// 8/8 sin pistas = 2 puntos y la explicación del punto extra; 8/8 con pistas = 1 punto, sin explicación
+function resultCopy(k, hints = 0) {
+  if (k === 8 && hints === 0) return { t: '¡Perfecto!', s: 'Has acertado las 8 palabras.', pts: 2, confeti: true,
+    explica: 'Te damos un punto extra por completar todas las palabras sin usar pistas.' };
+  if (k === 8) return { t: '¡Perfecto!', s: 'Has acertado las 8 palabras.', pts: 1, confeti: true };
   if (k === 7) return { t: '¡Conseguido!', s: 'Has acertado 7 de 8 palabras.', pts: 1 };
   if (k === 6) return { t: '¡Conseguido!', s: 'Has acertado 6 de 8 palabras.', pts: 1 };
   if (k === 5) return { t: '¡Casi lo tienes!', s: 'Has acertado 5 de 8 palabras.', pts: 0 };
@@ -248,16 +251,17 @@ function resultCopy(k) {
 function renderResult() {
   const g = state.game;
   const k = g.results.filter(r => r === 'ok').length;
-  const c = resultCopy(k);
+  const c = resultCopy(k, g.hints);
   const coinSize = DEVICE === 'mobile' ? 52 : 64;
-  const ganados = c.pts ? `<div class="ganados">${coin(coinSize)}<b>+${c.pts} ${c.pts === 1 ? 'punto' : 'puntos'}</b></div>` : '';
+  const ganados = c.pts ? `<div class="ganados">${coin(coinSize)}<div class="ganados-txt"><b>+${c.pts} ${c.pts === 1 ? 'punto' : 'puntos'}</b>
+      ${c.explica ? `<span class="explica">${c.explica}</span>` : ''}</div></div>` : '';
   const pistas = g.hints === 0 ? 'Sin pistas' : `${g.hints} ${g.hints === 1 ? 'pista usada' : 'pistas usadas'}`;
   const filas = WORDS.map((w, i) => { const ww = g.found[i] || w.w; return `<div class="fila"><span class="num">${i + 1}</span>
       <div class="casillas" aria-label="${ww}, ${g.results[i] === 'ok' ? 'acertada' : 'no acertada'}">${ww.split('').map(l => `<span class="cas ${g.results[i] === 'ok' ? 'ok' : 'err'}">${l}</span>`).join('')}</div>
     </div>`; }).join('');
   return `<div class="screen">${header(true)}
     <main class="result">
-      <section class="resumen">
+      <section class="resumen">${k >= 6 ? confetiHTML() : ''}
         <div class="progress"><div class="label">${k} de 8 acertadas</div>${tramosHTML(-1, g.results, true)}</div>
         <div class="resultado">
           <div><h2>${c.t}</h2><p class="sub">${c.s}</p></div>
@@ -276,13 +280,27 @@ function renderResult() {
     </main>${footer()}</div>`;
 }
 
+// Confeti de Magic UI (magicui.design/docs/components/confetti), que usa canvas-confetti:
+// un lienzo sobre el resumen y un disparo con las opciones por defecto al llegar al resultado.
+function confetiHTML() {
+  return '<canvas class="confeti" aria-hidden="true"></canvas>';
+}
+function fireConfetti() {
+  const g = state.game;
+  const canvas = document.querySelector('.resumen .confeti');
+  if (!canvas || !window.confetti || g.confetiFired) return;
+  g.confetiFired = true;
+  const fire = window.confetti.create(canvas, { resize: true, useWorker: true });
+  fire({ disableForReducedMotion: true });
+}
+
 /* ---------- instrucciones (Figma 4340:12690) ---------- */
 const STEPS = [
   ['8 palabras por partida', 'Según el nivel, las palabras tienen de 3 a 6 letras (fácil), de 4 a 8 (medio) o de 5 a 10 (difícil). Al empezar solo sabes cuántas letras tiene.'],
   ['Forma la palabra', 'Toca las letras en orden para formar la palabra. La letra marcada en verde tiene que estar en todas las palabras. Puedes repetir las letras varias veces en la palabra. Usa «Borrar» para corregir y «Mezclar letras» para verlas en otro orden.'],
   ['Pide una pista', 'Si no se te ocurre, pulsa «Pista» y verás la definición de una palabra posible, aunque vale cualquier otra. Tienes 8 pistas en fácil, 4 en medio y 2 en difícil.'],
   ['Prueba las veces que quieras', 'Si la palabra no vale, se borra y puedes volver a probar. Con la pista abierta, «Solución» te enseña la palabra, pero cuenta como fallo.'],
-  ['Gana puntos', 'Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas.'],
+  ['Gana puntos', 'Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas sin usar pistas.'],
 ];
 function renderHelp() {
   const pasos = STEPS.map(([t, b], i) => `<li class="paso">${i === 4 ? coin(32) : `<span class="num-badge">${i + 1}</span>`}
@@ -297,11 +315,11 @@ function renderHelp() {
 
 /* ---------- render ---------- */
 // Atajo del visor: abre la thank you page con k de 8 acertadas (no suma puntos)
-function demoResult(k) {
+function demoResult(k, hints) {
   newGame();
   const g = state.game;
   g.results = WORDS.map((_, i) => (i < k ? 'ok' : 'fail'));
-  g.hints = k === 8 ? 0 : Math.min(8 - k, g.pistas);
+  g.hints = hints ?? (k === 8 ? 0 : Math.min(8 - k, g.pistas));
   g.i = WORDS.length - 1; g.phase = 'play';
   state.view = 'result';
   render();
@@ -314,6 +332,7 @@ function render() {
   else html = renderResult();
   app.innerHTML = html;
   fitCasillas();
+  if (state.view === 'result') fireConfetti();
   // La partida se guarda para seguir igual al cambiar de device en el visor
   try { sessionStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {}
 }
@@ -378,7 +397,7 @@ function next() {
   if (!g || state.view !== 'game') return;
   if (g.i === 7) {
     const k = g.results.filter(r => r === 'ok').length;
-    state.totalPoints += resultCopy(k).pts;
+    state.totalPoints += resultCopy(k, g.hints).pts;
     state.totalGames += 1;
     state.view = 'result';
   } else {

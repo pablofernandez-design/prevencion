@@ -63,7 +63,8 @@
   <div class="results" id="results">
     <button id="results-toggle" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Resultados</button>
     <div class="results-menu" role="menu" aria-label="Ir a una thank you page">
-      <button role="menuitem" data-k="8">8 de 8 <small>¡Perfecto!</small></button>
+      <button role="menuitem" data-k="8" data-h="0">8 de 8 sin pistas <small>+2 puntos</small></button>
+      <button role="menuitem" data-k="8" data-h="2">8 de 8 con pistas <small>+1 punto</small></button>
       <button role="menuitem" data-k="7">7 de 8 <small>¡Conseguido!</small></button>
       <button role="menuitem" data-k="6">6 de 8 <small>¡Conseguido!</small></button>
       <button role="menuitem" data-k="5">5 de 8 <small>¡Casi lo tienes!</small></button>
@@ -95,7 +96,7 @@
     scaler.style.transform = '';
     document.body.className = d;
     device.className = 'device ' + d;
-    frame.src = d + '.html?v=20261210c'; // subir v al cambiar CSS o JS para evitar la caché
+    frame.src = d + '.html?v=20261210g'; // subir v al cambiar CSS o JS para evitar la caché
     document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
     if (location.hash !== '#' + d) history.replaceState(null, '', '#' + d);
     requestAnimationFrame(fit);
@@ -107,7 +108,7 @@
   document.querySelector('.switch').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b === toggle) return setOpen(!results.classList.contains('open'));
-    if (b.dataset.k) { frame.contentWindow.demoResult(Number(b.dataset.k)); return setOpen(false); }
+    if (b.dataset.k) { frame.contentWindow.demoResult(Number(b.dataset.k), b.dataset.h != null ? Number(b.dataset.h) : undefined); return setOpen(false); }
     if (b.dataset.d) show(b.dataset.d);
   });
   document.addEventListener('click', e => { if (!results.contains(e.target)) setOpen(false); });
