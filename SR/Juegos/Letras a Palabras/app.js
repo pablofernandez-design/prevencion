@@ -5,15 +5,17 @@ const DEVICE = document.body.dataset.device || 'mobile';
 const CENTRAL = 'A';
 const CORRECT_DELAY = 2000; // "¡Correcto!" se mantiene ~2 s antes de pasar
 
+// Las 7 letras son las mismas en toda la partida (orden inicial como en Figma: E S [A] T / N R I)
+const LETTERS = ['E', 'S', 'A', 'T', 'N', 'R', 'I'];
 const WORDS = [
-  { w: 'SAL',        letters: 'CSAOTRL', def: 'Sustancia blanca que se usa para dar sabor a las comidas.' },
-  { w: 'RATO',       letters: 'CSAOTRL', def: 'Espacio de tiempo, normalmente corto.' },
-  { w: 'CARTA',      letters: 'CSAOTRL', def: 'Papel escrito que se envía a otra persona.' },
-  { w: 'SOLTAR',     letters: 'CSAOTRL', def: 'Dejar libre lo que estaba sujeto o atado.' },
-  { w: 'CARACOL',    letters: 'CSAOTRL', def: 'Animal pequeño y lento que lleva su concha a cuestas.' },
-  { w: 'CASTILLO',   letters: 'CSAOTIL', def: 'Edificio fortificado con murallas y torres.' },
-  { w: 'BICICLETA',  letters: 'BIACLET', def: 'Vehículo de dos ruedas que se mueve con pedales.' },
-  { w: 'ESTANTERIA', letters: 'ESATNRI', def: 'Mueble con estantes para colocar libros u objetos.' },
+  { w: 'ASA',        def: 'Parte de una taza o de un cesto por donde se agarra.' },
+  { w: 'RATA',       def: 'Animal roedor de cola larga.' },
+  { w: 'TARTA',      def: 'Pastel grande, normalmente redondo, que se toma de postre o en celebraciones.' },
+  { w: 'SIRENA',     def: 'Ser de los cuentos, mitad mujer y mitad pez.' },
+  { w: 'TERNERA',    def: 'Cría de la vaca.' },
+  { w: 'SERENATA',   def: 'Música que se canta o se toca de noche en la calle para alguien.' },
+  { w: 'ARTESANIA',  def: 'Trabajo hecho a mano por un artesano.' },
+  { w: 'ESTANTERIA', def: 'Mueble con estantes para colocar libros u objetos.' },
 ];
 
 // Tamaño de casilla según device y longitud (Figma: mobile 3–5→64, 6→58, 7→50, 8→43, 9→38, 10→33)
@@ -69,7 +71,7 @@ function renderHome() {
       <p>8 palabras por descubrir. La letra central va en todas y cada palabra tiene 2 intentos.</p>
       <h3 id="dif">Elige la dificultad</h3>
       <div class="seg" role="group" aria-labelledby="dif">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div>
-      <span class="help">Cuanto más difícil, palabras más largas y con letras menos habituales.</span>
+      <span class="nota-dif">Cuanto más difícil, palabras más largas y con letras menos habituales.</span>
       <button class="btn btn-primary btn-lg cta" data-act="start">Comenzar partida</button></section>`;
   const como = `<section class="acard"><span class="over">¿Cómo jugar?</span>
       <p>¿Primera vez? Te explicamos cómo formar palabras, cómo pedir la definición como pista y cómo se ganan los puntos.</p>
@@ -93,21 +95,28 @@ function newGame() {
     hint: false,        // definición visible
     tries: 0,           // fallos en la palabra actual
     phase: 'play',      // play | correct | failed
-    order: null,
+    order: [...LETTERS], // se mantiene entre palabras; «Mezclar letras» lo cambia
   };
   startWord();
 }
 function startWord() {
   const g = state.game;
-  const word = WORDS[g.i];
   g.typed = []; g.hint = false; g.tries = 0; g.phase = 'play'; g.aviso = null;
-  const others = word.letters.split('').filter(l => l !== CENTRAL);
-  g.order = others; // la A va en el centro
 }
 function lettersInOrder() {
-  const o = state.game.order;
-  // central en 3ª posición (como en Figma: C S [A] O / T R L)
-  return [o[0], o[1], CENTRAL, ...o.slice(2)];
+  return state.game.order;
+}
+// Mezcla las 7 letras, también la central, y nunca deja el mismo orden
+function shuffle(order) {
+  let next;
+  do {
+    next = [...order];
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+  } while (next.join('') === order.join(''));
+  return next;
 }
 
 function tramosHTML(current, results, finished) {
@@ -189,7 +198,7 @@ function fitCasillas() {
 /* ---------- resultado ---------- */
 function resultCopy(k) {
   if (k === 8) return { t: '¡Perfecto!', s: 'Has acertado las 8 palabras.', pts: 2 };
-  if (k === 7) return { t: '¡Bien hecho!', s: 'Has acertado 7 de 8 palabras.', pts: 1 };
+  if (k === 7) return { t: '¡Conseguido!', s: 'Has acertado 7 de 8 palabras.', pts: 1 };
   if (k === 6) return { t: '¡Conseguido!', s: 'Has acertado 6 de 8 palabras.', pts: 1 };
   if (k === 5) return { t: '¡Casi lo tienes!', s: 'Has acertado 5 de 8 palabras.', pts: 0 };
   if (k >= 1) return { t: '¡Buen intento!', s: `Has acertado ${k} de 8 palabras.`, pts: 0 };
@@ -229,9 +238,9 @@ function renderResult() {
 /* ---------- instrucciones (Figma 4340:12690) ---------- */
 const STEPS = [
   ['8 palabras por partida', 'Cada palabra tiene entre 3 y 10 letras. Al empezar solo sabes cuántas letras tiene.'],
-  ['Forma la palabra', 'Toca las letras en orden. Puedes repetirlas y la letra central va en todas. Usa «Borrar» para corregir y «Mezclar letras» para verlas en otro orden.'],
-  ['Pide una pista', 'Si no se te ocurre, pulsa «Pista» y verás la definición de la palabra.'],
-  ['Tienes 2 intentos', 'Si fallas el primero, te damos la definición. Si fallas el segundo, te enseñamos la palabra y pasas a la siguiente.'],
+  ['Forma la palabra', 'Toca las letras en orden para formar la palabra. La letra marcada en verde tiene que estar en todas las palabras. Puedes repetir las letras varias veces en la palabra. Usa «Borrar» para corregir y «Mezclar letras» para verlas en otro orden.'],
+  ['Pide una pista', 'Si no se te ocurre, pulsa «Pista» y verás la definición de una de las palabras posibles.'],
+  ['Tienes 2 intentos', 'Si fallas el primer intento, te damos la definición. Si fallas el segundo, te enseñamos la palabra y pasas a la siguiente.'],
   ['Gana puntos', 'Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas.'],
 ];
 function renderHelp() {
@@ -239,13 +248,23 @@ function renderHelp() {
       <div><h3>${t}</h3><p>${b}</p></div></li>`).join('');
   return `<div class="screen">${header(true)}
     <main class="help">
-      <div class="help-title"><h2>Cómo jugar</h2><p>Te contamos lo básico para empezar. Si tienes dudas durante la partida, vuelve aquí.</p></div>
+      <div class="help-title"><h2>Cómo jugar</h2></div>
       <ol class="pasos">${pasos}</ol>
       <button class="btn btn-primary btn-lg help-cta" data-act="start">Comenzar partida</button>
     </main>${footer()}</div>`;
 }
 
 /* ---------- render ---------- */
+// Atajo del visor: abre la thank you page con k de 8 acertadas (no suma puntos)
+function demoResult(k) {
+  newGame();
+  const g = state.game;
+  g.results = WORDS.map((_, i) => (i < k ? 'ok' : 'fail'));
+  g.hints = k === 8 ? 0 : Math.min(8 - k, 3);
+  g.i = WORDS.length - 1; g.phase = 'play';
+  state.view = 'result';
+  render();
+}
 function render() {
   let html = '';
   if (state.view === 'home') html = renderHome();
@@ -263,6 +282,8 @@ function restore() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORE));
     if (saved) Object.assign(state, saved);
+    // partida guardada con la versión anterior (otras letras): se descarta
+    if (state.game && state.game.order?.length !== LETTERS.length) { state.game = null; if (state.view !== 'home' && state.view !== 'help') state.view = 'home'; }
   } catch (_) {}
   // si se cambió de device durante el «¡Correcto!», se retoma el paso a la siguiente palabra
   if (state.view === 'game' && state.game?.phase === 'correct') setTimeout(next, CORRECT_DELAY);
@@ -332,7 +353,7 @@ app.addEventListener('click', e => {
     case 'help': state.view = 'help'; render(); window.scrollTo(0, 0); break;
     case 'del': g.typed.pop(); g.aviso = null; render(); break;
     case 'hint': g.hint = true; g.hints++; render(); break;
-    case 'shuffle': g.order = [...g.order].sort(() => Math.random() - 0.5); render(); break;
+    case 'shuffle': g.order = shuffle(g.order); render(); break;
     case 'check': check(); break;
     case 'next': next(); break;
   }
@@ -346,7 +367,7 @@ document.addEventListener('keydown', e => {
   const k = e.key.toUpperCase();
   if (e.key === 'Backspace') { g.typed.pop(); g.aviso = null; render(); }
   else if (e.key === 'Enter') check();
-  else if (/^[A-ZÑ]$/.test(k) && WORDS[g.i].letters.includes(k)) type(k);
+  else if (/^[A-ZÑ]$/.test(k) && LETTERS.includes(k)) type(k);
 });
 
 window.addEventListener('resize', () => { if (state.view === 'game') render(); });

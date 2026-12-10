@@ -118,7 +118,7 @@ body[data-device="mobile"] .home-title h2{font-size:32px;line-height:40px}
 .seg{display:flex;background:var(--neutral-100);border-radius:8px;padding:8px;gap:8px}
 .seg button{flex:1;height:36px;border:0;border-radius:6px;background:none;font-size:14px;font-weight:500;color:var(--primary-500)}
 .seg button[aria-pressed="true"]{background:var(--primary-500);color:var(--white)}
-.acard .help{font-size:14px;line-height:20px;color:var(--neutral-700)}
+.acard .nota-dif{font-size:14px;line-height:20px;color:var(--neutral-700)}
 .acard .cta{margin-top:24px;align-self:center;width:326px;max-width:100%}
 body[data-device="mobile"] .acard .cta{width:100%}
 
@@ -229,6 +229,9 @@ body[data-device="mobile"] .lista{padding:12px}
 body[data-device="mobile"] .lista .cas{--cw:min(29px, calc((100vw - 104px) / 10));font-size:min(16px, calc((100vw - 104px) / 18))}
 body[data-device="mobile"] .lista .casillas{gap:3px}
 .res-acciones{display:flex;flex-direction:column;gap:12px}
+/* mobile y tablet: botones justo debajo del resumen, antes de «Tus palabras» (Figma 4283:13387 / 4329:10773) */
+body[data-device="mobile"] .res-acciones{order:-1;margin-bottom:8px}
+body[data-device="tablet"] .res-acciones{order:-1;margin-bottom:16px}
 
 body[data-device="tablet"] .resumen{padding:24px 32px 32px;align-items:stretch}
 body[data-device="tablet"] .resultado{align-items:center;text-align:center}
