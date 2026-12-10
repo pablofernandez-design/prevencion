@@ -26,6 +26,7 @@
     round: 0,
     scoreCentral: 0,
     scorePeriph: 0,
+    cleanRounds: 0,       // rondas con central Y estrella correctos (para los puntos)
     roundCentralOK: false,
     stimMs: 500,          // duración del estímulo: 500ms → baja hasta 80ms según aciertos
     plan: [],
@@ -190,6 +191,7 @@
     state.round = 0;
     state.scoreCentral = 0;
     state.scorePeriph = 0;
+    state.cleanRounds = 0;
     state.stimMs = 500;
     if (CONFIG.rotates) go("rotate");
     else go("round-intro");
@@ -333,6 +335,8 @@
         if (radial) radial.classList.add("done");
         device.querySelectorAll(".sector").forEach(x=>x.style.pointerEvents="none");
         s.classList.add(ok ? "success" : "error");
+        // Ronda "limpia" = central Y estrella correctos (base de los puntos ganados).
+        if (state.roundCentralOK && ok) state.cleanRounds++;
         // Adaptar la duración del estímulo: si acierta toda la ronda, baja hasta 80ms.
         if (state.roundCentralOK && ok) state.stimMs = Math.max(80, state.stimMs - 60);
         else state.stimMs = Math.min(500, state.stimMs + 60);
@@ -356,20 +360,35 @@
     setOrientation("landscape");   // los resultados finales se ven en horizontal en todos los dispositivos
     const total = state.scoreCentral + state.scorePeriph;
     const pct = Math.round(total / (2*ROUNDS) * 100);
-    const msg = pct >= 80 ? "¡Enhorabuena!" : pct >= 50 ? "¡Buen trabajo!" : "¡Sigue practicando!";
+    const clean = state.cleanRounds;
+    // PROPUESTA de puntos (moneda) — umbrales ajustables con producto:
+    //   8/8 rondas limpias → +2 · ≥4 → +1 · <4 → sin puntos.
+    const puntos = clean === ROUNDS ? 2 : clean >= 4 ? 1 : 0;
+    const titulo = clean === ROUNDS ? "¡Perfecto!"
+                 : clean >= 6 ? "¡Conseguido!"
+                 : clean >= 4 ? "¡Bien!"
+                 : clean >= 1 ? "¡Casi lo tienes!"
+                 : "¡A por la próxima!";
+    const sub = "Has superado " + clean + " de " + ROUNDS + " rondas sin error.";
+    // Bloque "Puntos ganados" (moneda), aparece cuando se gana (puntos > 0).
+    const coinBar = puntos > 0
+      ? '<div class="pts-won"><div class="coin"><span class="coin-star">★</span></div>'
+        + '<div class="pts-text">+' + puntos + ' punto' + (puntos > 1 ? 's' : '') + '</div></div>'
+      : '<div class="pts-none">Supera más rondas sin error para ganar puntos.</div>';
     render(
       '<div class="screen photo"><div class="bg"></div>' +
         gameHead("Resultados de la partida", "Fin de la partida") +
         '<div class="center-wrap"><div class="rcard">' +
           '<div class="rcard-row">' +
-            '<div class="rtotal">' +
-              '<div class="lbl">Puntuación total</div>' +
-              '<div class="pct">' + pct + '%</div>' +
-              '<div class="msg">' + msg + '<br>Has completado ' + ROUNDS + ' de ' + ROUNDS + '</div>' +
+            '<div class="rleft">' +
+              '<h3 class="rtitle">' + titulo + '</h3>' +
+              '<p class="rsub">' + sub + '</p>' +
+              coinBar +
             '</div>' +
             '<div class="rcol">' +
               '<div class="rstat"><div class="lbl">Objeto central</div><div class="val">' + state.scoreCentral + ' de ' + ROUNDS + '</div></div>' +
               '<div class="rstat"><div class="lbl">Objeto periférico</div><div class="val">' + state.scorePeriph + ' de ' + ROUNDS + '</div></div>' +
+              '<div class="rstat"><div class="lbl">Puntuación</div><div class="val">' + pct + ' / 100</div></div>' +
             '</div>' +
           '</div>' +
           '<div class="rbtns">' +

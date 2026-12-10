@@ -284,23 +284,37 @@ h1.title{font-size:52px;font-weight:400;letter-spacing:-.01em;color:var(--n900);
   box-shadow:0 16px 40px rgba(0,0,0,.10);
 }
 .rcard-row{display:flex;gap:24px}
-.rtotal{
-  background:var(--primary);color:#fff;border-radius:12px;padding:20px 24px;
-  width:240px;display:flex;flex-direction:column;justify-content:center;
+/* Columna izquierda: título + subtítulo + bloque de puntos ganados */
+.rleft{width:260px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rtitle{font-size:26px;font-weight:400;line-height:34px;color:var(--primary)}
+.rsub{font-size:14px;color:var(--n600);margin-top:4px}
+/* Componente "Puntos ganados": barra verde + moneda dorada con estrella + "+X puntos" */
+.pts-won{
+  margin-top:16px;background:#003A34;border-radius:12px;
+  display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;
 }
-.rtotal .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
-.rtotal .pct{font-size:56px;font-weight:400;line-height:1;margin:12px 0}
-.rtotal .msg{font-size:14px;opacity:.92;line-height:1.4}
-.rcol{display:flex;flex-direction:column;gap:16px;flex:1;justify-content:center}
-.rstat{border:1.5px solid var(--primary);border-radius:12px;padding:14px 18px}
+.coin{
+  width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid #c98a00;
+  background:linear-gradient(135deg,#FFD95A 0%,#F0A500 69%);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.6);
+  display:flex;align-items:center;justify-content:center;
+}
+.coin-star{color:#fff;font-size:30px;line-height:1}
+.pts-text{color:#fff;font-size:26px;line-height:34px}
+.pts-none{margin-top:16px;font-size:14px;color:var(--n600)}
+.rcol{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
+.rstat{border:1.5px solid var(--primary);border-radius:12px;padding:12px 18px}
 .rstat .lbl{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--n600)}
-.rstat .val{font-size:22px;color:var(--n900);margin-top:6px}
+.rstat .val{font-size:22px;color:var(--n900);margin-top:4px}
 .rbtns{display:flex;gap:14px;justify-content:center}
 /* móvil horizontal (844×390): compactar la tarjeta para que entre en alto */
-.device.mobile .rcard{width:520px;padding:16px;gap:14px}
-.device.mobile .rtotal{width:200px;padding:14px 18px}
-.device.mobile .rtotal .pct{font-size:40px;margin:8px 0}
-.device.mobile .rtotal .lbl,.device.mobile .rtotal .msg{font-size:11px}
-.device.mobile .rstat{padding:10px 14px}
+.device.mobile .rcard{width:560px;padding:16px;gap:14px}
+.device.mobile .rleft{width:230px}
+.device.mobile .rtitle{font-size:22px;line-height:28px}
+.device.mobile .pts-won{margin-top:12px;padding:10px 14px 10px 10px;gap:10px}
+.device.mobile .coin{width:40px;height:40px;flex-basis:40px}
+.device.mobile .coin-star{font-size:22px}
+.device.mobile .pts-text{font-size:20px;line-height:24px}
+.device.mobile .rstat{padding:9px 14px}
 .device.mobile .rstat .val{font-size:18px}
 .device.mobile .rbtns .btn{height:42px}
