@@ -242,6 +242,13 @@ button{font-family:inherit}
 .restexts .rs{font-size:16px;color:var(--n700);line-height:1.35}
 [data-device="mobile"] .restexts .rs{font-size:15px}
 .res-aciertos{font-size:18px;color:var(--n900)}
+/* punto ganado (propuesta estilo Figma 4272:8933) */
+.respoint{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:var(--primary);border-radius:var(--r);padding:14px 20px;margin-top:4px}
+.respoint .coin{width:44px;height:44px;border-radius:50%;background:#F2B01E;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.respoint .coin svg{width:24px;height:24px;color:#fff}
+.respoint .ptxt{display:flex;flex-direction:column;line-height:1.1}
+.respoint .ptxt b{font-size:20px;font-weight:600;color:#fff}
+.respoint .ptxt span{font-size:13px;color:#cfe0dd}
 .res-actions{display:flex;flex-direction:column;gap:16px;width:100%}
 [data-device="desktop"] .rescard,[data-device="tablet"] .rescard{max-width:460px;padding:48px 40px}
 </style>
@@ -299,6 +306,7 @@ const IC={
   arrowL:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>`,
   check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
   search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>`,
+  star:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.76 5.6 6.18.9-4.47 4.36 1.05 6.15L12 16.98l-5.52 2.93 1.05-6.15L3.06 9l6.18-.9L12 2.5z"/></svg>`,
 };
 
 let state={screen:"seleccion",mi:0,qi:0,answers:[null,null,null]};
@@ -426,11 +434,14 @@ function scr_question(){
 function scr_result(){
   const score=state.answers.filter((a,i)=>a===QUESTIONS[i].correct).length;
   const r=RESULTS[score];
+  const won=score===3; // se gana 1 punto al acertar todas
+  const point=won?`<div class="respoint"><span class="coin">${IC.star}</span><div class="ptxt"><b>+1 punto</b><span>Sumado a tu total</span></div></div>`:"";
   return `<div class="screen resultado">${header("Pasaporte de Memoria")}<div class="body"><div class="res"><div class="rescard">
     <div class="top">
       <div class="rescheck" style="background:${r.bg};color:${r.check}">${IC.check}</div>
       <div class="restexts"><div class="rt">${r.title}</div><div class="rs">${r.sub}</div></div>
       <div class="res-aciertos">Aciertos ${score}/3</div>
+      ${point}
     </div>
     <div class="res-actions">${btn("Jugar otra partida",{cls:"primary h40",act:"playAgain"})}${btn("Volver al portal",{cls:"secondary h40",act:"toPortal"})}</div>
   </div></div></div>${footer()}</div>`;
