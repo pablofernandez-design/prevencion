@@ -95,7 +95,7 @@
     scaler.style.transform = '';
     document.body.className = d;
     device.className = 'device ' + d;
-    frame.src = d + '.html?v=20261210'; // subir v al cambiar CSS o JS para evitar la caché
+    frame.src = d + '.html?v=20261210c'; // subir v al cambiar CSS o JS para evitar la caché
     document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
     if (location.hash !== '#' + d) history.replaceState(null, '', '#' + d);
     requestAnimationFrame(fit);

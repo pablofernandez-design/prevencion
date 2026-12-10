@@ -277,3 +277,10 @@ body[data-device="mobile"] .help-cta{width:100%}
 .launcher a{display:flex;justify-content:space-between;align-items:center;background:var(--white);border-radius:16px;padding:20px 24px;box-shadow:var(--shadow-sm);color:var(--primary-500);text-decoration:none;font-size:20px;font-weight:500}
 .launcher a span{font-size:14px;color:var(--neutral-700);font-weight:400}
 .launcher a:hover{outline:2px solid var(--primary-300)}
+
+/* Pista: definición + nota de que vale cualquier palabra */
+.pista-txt{display:flex;flex-direction:column;gap:4px}
+.pista-txt small{font-size:14px;line-height:20px;font-weight:400;color:var(--neutral-700)}
+/* «Pista» destacada a partir del 4.º fallo (pasa a aspecto principal) */
+.btn-secondary.destacada{background:var(--primary-500);color:var(--white)}
+.btn-secondary.destacada:hover:not(:disabled){background:#00302A}

@@ -7,16 +7,43 @@ const CORRECT_DELAY = 2000; // "¡Correcto!" se mantiene ~2 s antes de pasar
 
 // Las 7 letras son las mismas en toda la partida (orden inicial como en Figma: E S [A] T / N R I)
 const LETTERS = ['E', 'S', 'A', 'T', 'N', 'R', 'I'];
-const WORDS = [
-  { w: 'ASA',        def: 'Parte de una taza o de un cesto por donde se agarra.' },
-  { w: 'RATA',       def: 'Animal roedor de cola larga.' },
-  { w: 'TARTA',      def: 'Pastel grande, normalmente redondo, que se toma de postre o en celebraciones.' },
-  { w: 'SIRENA',     def: 'Ser de los cuentos, mitad mujer y mitad pez.' },
-  { w: 'TERNERA',    def: 'Cría de la vaca.' },
-  { w: 'SERENATA',   def: 'Música que se canta o se toca de noche en la calle para alguien.' },
-  { w: 'ARTESANIA',  def: 'Trabajo hecho a mano por un artesano.' },
-  { w: 'ESTANTERIA', def: 'Mueble con estantes para colocar libros u objetos.' },
-];
+// Definiciones (la pista apunta a una palabra, pero vale cualquier palabra válida de esa longitud)
+const DEF = {
+  ASA: 'Parte de una taza o de un cesto por donde se agarra.',
+  TIA: 'Hermana del padre o de la madre.',
+  RATA: 'Animal roedor de cola larga.',
+  NATA: 'Capa espesa que se forma encima de la leche.',
+  RISA: 'Lo que hacemos cuando algo nos hace gracia.',
+  TARTA: 'Pastel grande, normalmente redondo, que se toma de postre o en celebraciones.',
+  ARENA: 'Granitos de piedra que cubren la playa.',
+  TAREA: 'Trabajo que hay que hacer.',
+  SIRENA: 'Ser de los cuentos, mitad mujer y mitad pez.',
+  ANTENA: 'Aparato del tejado que recoge la señal de la televisión.',
+  TIERRA: 'Planeta en el que vivimos.',
+  TERNERA: 'Cría de la vaca.',
+  SERENATA: 'Música que se canta o se toca de noche en la calle para alguien.',
+  ARRASTRE: 'Acción de llevar algo tirando de ello por el suelo.',
+  RESTANTE: 'Lo que queda de algo.',
+  ARTESANIA: 'Trabajo hecho a mano por un artesano.',
+  ESTANTERIA: 'Mueble con estantes para colocar libros u objetos.',
+  ENTRENARAS: 'Lo que harás tú para preparar un partido (verbo entrenar, en futuro).',
+};
+// Longitudes por nivel: Fácil 3,3,4,4,5,5,6,6 · Medio 4,4,5,5,6,6,8,8 · Difícil 5,6,7,8,8,9,10,10
+const LEVELS = {
+  'Fácil':   { pistas: 8, words: ['ASA', 'TIA', 'RATA', 'NATA', 'TARTA', 'ARENA', 'SIRENA', 'ANTENA'] },
+  'Medio':   { pistas: 4, words: ['RATA', 'RISA', 'TARTA', 'TAREA', 'SIRENA', 'TIERRA', 'SERENATA', 'ARRASTRE'] },
+  'Difícil': { pistas: 2, words: ['ARENA', 'ANTENA', 'TERNERA', 'SERENATA', 'RESTANTE', 'ARTESANIA', 'ESTANTERIA', 'ENTRENARAS'] },
+};
+// Otras palabras válidas con estas letras (diccionario de muestra del prototipo)
+const VALID = new Set(Object.keys(DEF).concat([
+  'ATA', 'ARA', 'ESA', 'ERA', 'RIA', 'ASTA', 'ARTE', 'ANTE', 'ATAR', 'ARAR', 'AREA', 'RANA', 'SANA', 'SETA', 'TASA', 'TARA', 'TIRA',
+  'ANTES', 'RATAS', 'TIRAR', 'SANAR', 'ENTRA', 'RENTA', 'TESTA', 'SARTEN', 'ARENAS', 'TAREAS', 'ENTRAR', 'RENTAR', 'ATENTA', 'TETERA',
+  'ESTERA', 'SERENA', 'ARISTA', 'ANTENAS', 'TIERRAS', 'ARTISTA', 'ESTRENA', 'ENTRANTE', 'ARTISTAS', 'SARTENES', 'TERNERAS',
+  'ASISTENTE', 'RESTANTES', 'ARTESANAS', 'ENTRANTES',
+]));
+const isValid = w => w.includes(CENTRAL) && VALID.has(w);
+let WORDS = wordsFor('Fácil');
+function wordsFor(level) { return LEVELS[level].words.map(w => ({ w, def: DEF[w] })); }
 
 // Tamaño de casilla según device y longitud (Figma: mobile 3–5→64, 6→58, 7→50, 8→43, 9→38, 10→33)
 function casillaSize(n) {
@@ -68,10 +95,10 @@ function renderHome() {
       <div class="rule">Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas.</div>
       <button class="link" type="button">Ver todas mis partidas <img src="assets/chevron-white.svg" alt=""></button></section>`;
   const nueva = `<section class="acard"><span class="over">Nueva partida</span>
-      <p>8 palabras por descubrir. La letra central va en todas y cada palabra tiene 2 intentos.</p>
+      <p>8 palabras por descubrir. La letra central va en todas y puedes probar las veces que quieras.</p>
       <h3 id="dif">Elige la dificultad</h3>
       <div class="seg" role="group" aria-labelledby="dif">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div>
-      <span class="nota-dif">Cuanto más difícil, palabras más largas y con letras menos habituales.</span>
+      <span class="nota-dif">Fácil: de 3 a 6 letras y 8 pistas. Medio: de 4 a 8 letras y 4 pistas. Difícil: de 5 a 10 letras y 2 pistas.</span>
       <button class="btn btn-primary btn-lg cta" data-act="start">Comenzar partida</button></section>`;
   const como = `<section class="acard"><span class="over">¿Cómo jugar?</span>
       <p>¿Primera vez? Te explicamos cómo formar palabras, cómo pedir la definición como pista y cómo se ganan los puntos.</p>
@@ -87,13 +114,17 @@ function renderHome() {
 
 /* ---------- juego ---------- */
 function newGame() {
+  WORDS = wordsFor(state.difficulty);
   state.game = {
+    level: state.difficulty,
+    pistas: LEVELS[state.difficulty].pistas, // pistas de la partida según nivel
     i: 0,
     results: [],        // 'ok' | 'fail' por palabra
+    found: [],          // palabra con la que se acertó (puede ser otra válida)
     hints: 0,
     typed: [],
-    hint: false,        // definición visible
-    tries: 0,           // fallos en la palabra actual
+    hint: false,        // definición visible (la pide la persona)
+    tries: 0,           // fallos en la palabra actual (sin límite; a partir del 4.º se destaca «Pista»)
     phase: 'play',      // play | correct | failed
     order: [...LETTERS], // se mantiene entre palabras; «Mezclar letras» lo cambia
   };
@@ -138,7 +169,7 @@ function renderGame() {
   const full = g.typed.length === n;
 
   const cas = Array.from({ length: n }, (_, k) => {
-    if (g.phase === 'correct') return `<span class="cas ok">${word.w[k]}</span>`;
+    if (g.phase === 'correct') return `<span class="cas ok">${(g.found[g.i] || word.w)[k]}</span>`;
     if (g.phase === 'failed') return `<span class="cas err">${word.w[k]}</span>`;
     const l = g.typed[k];
     if (l) return `<span class="cas fill">${l}</span>`;
@@ -148,10 +179,11 @@ function renderGame() {
   const playing = g.phase === 'play';
   let aviso = '';
   if (g.phase === 'correct') aviso = `<div class="aviso ok" role="status">¡Correcto!</div>`;
-  else if (g.phase === 'failed') aviso = `<div class="aviso err" role="alert">Esa palabra no es válida. Te damos una posible solución.</div>`;
+  else if (g.phase === 'failed') aviso = `<div class="aviso err" role="alert">Esta es una posible solución. La palabra cuenta como fallo.</div>`;
   else if (g.aviso) aviso = `<div class="aviso err" role="alert">${esc(g.aviso)}</div>`;
 
-  const pista = g.hint ? `<div class="pista">${ICON.idea}<span>${esc(word.def)}</span></div>` : '';
+  const pista = g.hint ? `<div class="pista">${ICON.idea}<div class="pista-txt"><span>${esc(word.def)}</span>
+      <small>Puedes usar otra palabra si la sabes.</small></div></div>` : '';
 
   const fichas = lettersInOrder().map(l => `<button class="ficha${l === CENTRAL ? ' c' : ''}" data-letter="${l}" ${playing ? '' : 'disabled'} aria-label="Letra ${l}">${l}</button>`).join('');
 
@@ -162,7 +194,7 @@ function renderGame() {
 
   const acciones = `<div class="acciones">
       <button class="btn btn-secondary btn-md" data-act="del" ${playing && g.typed.length ? '' : 'disabled'}>${ICON.borrar}Borrar</button>
-      <button class="btn btn-secondary btn-md" data-act="hint" ${playing && !g.hint ? '' : 'disabled'}>${ICON.idea}Pista</button>
+      ${ayudaBtn(g, playing)}
       <button class="btn btn-secondary btn-md" data-act="shuffle" ${playing ? '' : 'disabled'}>${ICON.mezclar}Mezclar letras</button>
       ${primary}</div>`;
 
@@ -183,6 +215,15 @@ function renderGame() {
         ${acciones}
       </section>
     </main>${footer()}</div>`;
+}
+
+// «Pista (quedan de total)» → al pedirla pasa a «Solución»; destacada a partir del 4.º fallo
+function ayudaBtn(g, playing) {
+  if (g.hint) return `<button class="btn btn-secondary btn-md" data-act="solution" ${playing ? '' : 'disabled'}>Solución</button>`;
+  const left = g.pistas - g.hints;
+  const dest = playing && left > 0 && g.tries > 3 ? ' destacada' : '';
+  return `<button class="btn btn-secondary btn-md${dest}" data-act="hint" ${playing && left > 0 ? '' : 'disabled'}
+    aria-label="Pista, quedan ${left} de ${g.pistas}">${ICON.idea}Pista (${left} de ${g.pistas})</button>`;
 }
 
 function fitCasillas() {
@@ -211,9 +252,9 @@ function renderResult() {
   const coinSize = DEVICE === 'mobile' ? 52 : 64;
   const ganados = c.pts ? `<div class="ganados">${coin(coinSize)}<b>+${c.pts} ${c.pts === 1 ? 'punto' : 'puntos'}</b></div>` : '';
   const pistas = g.hints === 0 ? 'Sin pistas' : `${g.hints} ${g.hints === 1 ? 'pista usada' : 'pistas usadas'}`;
-  const filas = WORDS.map((w, i) => `<div class="fila"><span class="num">${i + 1}</span>
-      <div class="casillas" aria-label="${w.w}, ${g.results[i] === 'ok' ? 'acertada' : 'no acertada'}">${w.w.split('').map(l => `<span class="cas ${g.results[i] === 'ok' ? 'ok' : 'err'}">${l}</span>`).join('')}</div>
-    </div>`).join('');
+  const filas = WORDS.map((w, i) => { const ww = g.found[i] || w.w; return `<div class="fila"><span class="num">${i + 1}</span>
+      <div class="casillas" aria-label="${ww}, ${g.results[i] === 'ok' ? 'acertada' : 'no acertada'}">${ww.split('').map(l => `<span class="cas ${g.results[i] === 'ok' ? 'ok' : 'err'}">${l}</span>`).join('')}</div>
+    </div>`; }).join('');
   return `<div class="screen">${header(true)}
     <main class="result">
       <section class="resumen">
@@ -237,10 +278,10 @@ function renderResult() {
 
 /* ---------- instrucciones (Figma 4340:12690) ---------- */
 const STEPS = [
-  ['8 palabras por partida', 'Cada palabra tiene entre 3 y 10 letras. Al empezar solo sabes cuántas letras tiene.'],
+  ['8 palabras por partida', 'Según el nivel, las palabras tienen de 3 a 6 letras (fácil), de 4 a 8 (medio) o de 5 a 10 (difícil). Al empezar solo sabes cuántas letras tiene.'],
   ['Forma la palabra', 'Toca las letras en orden para formar la palabra. La letra marcada en verde tiene que estar en todas las palabras. Puedes repetir las letras varias veces en la palabra. Usa «Borrar» para corregir y «Mezclar letras» para verlas en otro orden.'],
-  ['Pide una pista', 'Si no se te ocurre, pulsa «Pista» y verás la definición de una de las palabras posibles.'],
-  ['Tienes 2 intentos', 'Si fallas el primer intento, te damos la definición. Si fallas el segundo, te enseñamos la palabra y pasas a la siguiente.'],
+  ['Pide una pista', 'Si no se te ocurre, pulsa «Pista» y verás la definición de una palabra posible, aunque vale cualquier otra. Tienes 8 pistas en fácil, 4 en medio y 2 en difícil.'],
+  ['Prueba las veces que quieras', 'Si la palabra no vale, se borra y puedes volver a probar. Con la pista abierta, «Solución» te enseña la palabra, pero cuenta como fallo.'],
   ['Gana puntos', 'Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas.'],
 ];
 function renderHelp() {
@@ -260,7 +301,7 @@ function demoResult(k) {
   newGame();
   const g = state.game;
   g.results = WORDS.map((_, i) => (i < k ? 'ok' : 'fail'));
-  g.hints = k === 8 ? 0 : Math.min(8 - k, 3);
+  g.hints = k === 8 ? 0 : Math.min(8 - k, g.pistas);
   g.i = WORDS.length - 1; g.phase = 'play';
   state.view = 'result';
   render();
@@ -283,7 +324,8 @@ function restore() {
     const saved = JSON.parse(sessionStorage.getItem(STORE));
     if (saved) Object.assign(state, saved);
     // partida guardada con la versión anterior (otras letras): se descarta
-    if (state.game && state.game.order?.length !== LETTERS.length) { state.game = null; if (state.view !== 'home' && state.view !== 'help') state.view = 'home'; }
+    if (state.game && (state.game.order?.length !== LETTERS.length || !state.game.level)) { state.game = null; if (state.view !== 'home' && state.view !== 'help') state.view = 'home'; }
+    if (state.game) WORDS = wordsFor(state.game.level);
   } catch (_) {}
   // si se cambió de device durante el «¡Correcto!», se retoma el paso a la siguiente palabra
   if (state.view === 'game' && state.game?.phase === 'correct') setTimeout(next, CORRECT_DELAY);
@@ -303,27 +345,33 @@ function check() {
   const g = state.game;
   const word = WORDS[g.i];
   if (g.phase !== 'play' || g.typed.length !== word.w.length) return;
-  if (g.typed.join('') === word.w) {
+  const typed = g.typed.join('');
+  if (typed === word.w || isValid(typed)) { // vale cualquier palabra válida, con o sin pista
     g.phase = 'correct';
     g.results[g.i] = 'ok';
+    g.found[g.i] = typed;
     render();
     document.getElementById('casillas')?.classList.add('pop');
     setTimeout(next, CORRECT_DELAY);
     return;
   }
+  // sin límite de intentos ni contador; el fallo no muestra la pista
   g.tries++;
-  if (g.tries === 1) {
-    g.aviso = g.hint ? 'Esa palabra no es válida. Te queda un intento.' : 'Esa palabra no es válida. Te damos la definición como pista.';
-    if (!g.hint) { g.hint = true; g.hints++; }
-    g.typed = [];
-    render();
-    document.getElementById('casillas')?.classList.add('shake');
-  } else {
-    g.phase = 'failed';
-    g.results[g.i] = 'fail';
-    render();
-    document.getElementById('casillas')?.classList.add('shake');
-  }
+  const left = g.pistas - g.hints;
+  g.aviso = g.tries > 3 && !g.hint && left > 0
+    ? 'Esa palabra no es válida. Si te atascas, pide una pista.'
+    : 'Esa palabra no es válida. Prueba de nuevo.';
+  g.typed = [];
+  render();
+  document.getElementById('casillas')?.classList.add('shake');
+}
+// «Solución»: enseña la palabra y cuenta como fallo
+function solution() {
+  const g = state.game;
+  g.phase = 'failed';
+  g.results[g.i] = 'fail';
+  g.aviso = null;
+  render();
 }
 function next() {
   const g = state.game;
@@ -352,7 +400,8 @@ app.addEventListener('click', e => {
     case 'home': state.view = 'home'; render(); window.scrollTo(0, 0); break;
     case 'help': state.view = 'help'; render(); window.scrollTo(0, 0); break;
     case 'del': g.typed.pop(); g.aviso = null; render(); break;
-    case 'hint': g.hint = true; g.hints++; render(); break;
+    case 'hint': if (g.hints < g.pistas) { g.hint = true; g.hints++; g.aviso = null; } render(); break;
+    case 'solution': solution(); break;
     case 'shuffle': g.order = shuffle(g.order); render(); break;
     case 'check': check(); break;
     case 'next': next(); break;
