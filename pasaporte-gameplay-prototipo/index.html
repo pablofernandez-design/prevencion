@@ -252,6 +252,7 @@ button{font-family:inherit}
 .res-actions{display:flex;flex-direction:column;gap:16px;width:100%}
 [data-device="desktop"] .rescard,[data-device="tablet"] .rescard{max-width:460px;padding:48px 40px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
 <body>
 <div class="stage">
@@ -467,6 +468,22 @@ function render(){
   fitDevice();
   if(state.screen==="fijate")interTimer=setTimeout(()=>go("toMemo"),4000);
   if(state.screen==="hora")interTimer=setTimeout(()=>go("toQuestions"),4000);
+  if(state.screen==="result"){
+    const score=state.answers.filter((a,i)=>a===QUESTIONS[i].correct).length;
+    if(score===3&&!confettiFired){confettiFired=true;fireConfetti();}
+  }else{confettiFired=false;}
+}
+let confettiFired=false;
+function fireConfetti(){
+  if(typeof confetti!=="function")return;
+  const colors=["#0E8343","#16AA9C","#F2B01E","#9EC938","#FFFFFF"];
+  confetti({particleCount:130,spread:85,startVelocity:45,origin:{y:0.4},colors});
+  const end=Date.now()+900;
+  (function frame(){
+    confetti({particleCount:4,angle:60,spread:60,origin:{x:0,y:0.6},colors});
+    confetti({particleCount:4,angle:120,spread:60,origin:{x:1,y:0.6},colors});
+    if(Date.now()<end)requestAnimationFrame(frame);
+  })();
 }
 function go(act,el){
   switch(act){
