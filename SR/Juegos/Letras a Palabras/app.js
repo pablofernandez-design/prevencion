@@ -84,10 +84,8 @@ const coin = size => `<span class="coin" style="--coin:${size}px"><img src="asse
 
 /* ---------- inicio ---------- */
 function renderHome() {
-  const hero = `<div class="hero" aria-hidden="true"><div class="hero-inner">
-      <div class="row"><span class="cas">C</span><span class="cas">A</span><span class="cas">R</span><span class="cas act"></span><span class="cas emp"></span></div>
-      <div class="board"><div class="r">${['C', 'S', 'A', 'O'].map(l => `<span class="tile${l === 'A' ? ' c' : ''}">${l}</span>`).join('')}</div>
-      <div class="r">${['T', 'R', 'L'].map(l => `<span class="tile">${l}</span>`).join('')}</div></div></div></div>`;
+  // Portada de Figma (4473:95461); el fondo verde del hero rellena lo que sobre según el tamaño
+  const hero = `<div class="hero"><img class="portada" src="assets/portada.svg" alt="" aria-hidden="true"></div>`;
   const title = `<div class="home-title"><h2>Letras a Palabras</h2>
       <p>Descubre 8 palabras con 7 letras. Un rato para ejercitar el lenguaje y la memoria.</p></div>`;
   const points = `<section class="points-card" aria-label="Tus puntos">
@@ -106,10 +104,12 @@ function renderHome() {
 
   let body;
   if (DEVICE === 'desktop') body = `<div class="col-l">${hero}${points}</div><div class="col-r">${title}${nueva}${como}</div>`;
-  else if (DEVICE === 'tablet') body = `<div class="col-l">${hero}</div><div class="col-r">${title}${points}${nueva}${como}</div>`;
-  else body = `${hero}${title}${points}${nueva}${como}`;
+  else if (DEVICE === 'tablet') body = `<div class="col-l">${hero}</div><div class="col-r">${title}${points}${como}</div>`;
+  else body = `${hero}${title}${points}${como}`;
 
-  return `<div class="screen">${header(true)}<main class="home">${body}</main>${footer()}</div>`;
+  // Mobile y tablet: la card «Nueva partida» entera (dificultad + botón) fija abajo, a todo el ancho
+  const bar = DEVICE === 'desktop' ? '' : `<div class="cta-bar">${nueva}</div>`;
+  return `<div class="screen">${header(true)}<main class="home">${body}</main>${bar}${footer()}</div>`;
 }
 
 /* ---------- juego ---------- */

@@ -293,3 +293,16 @@ body[data-device="tablet"] .ganados .explica,body[data-device="desktop"] .ganado
 .resumen{position:relative;overflow:hidden}
 .resumen > :not(.confeti){position:relative;z-index:1}
 .confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* Portada (imagen de Figma 4473:95461). El hero mantiene el fondo Primary/500 de la imagen,
+   así que si la caja es más alta o ancha que la imagen se rellena de verde */
+.hero .portada{display:block;width:100%;max-width:520px;height:auto}
+body[data-device="mobile"] .hero{padding:0}
+body[data-device="mobile"] .hero .portada{max-width:none}
+
+/* Card «Nueva partida» fija abajo (mobile y tablet), a todo el ancho y siempre visible */
+.cta-bar{position:sticky;bottom:0;z-index:5}
+.cta-bar .acard{border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.cta-bar .acard .cta{width:100%;margin-top:16px}
+.cta-bar .acard h3{margin-top:8px}
+body[data-device="tablet"] .cta-bar .acard{padding:24px 32px calc(24px + env(safe-area-inset-bottom))}

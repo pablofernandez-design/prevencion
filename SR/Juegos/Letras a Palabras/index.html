@@ -46,6 +46,28 @@
   .results-menu small{opacity:.65;font-size:12px}
   body.desktop .switch{opacity:.35;transition:opacity .2s}
   body.desktop .switch:hover,body.desktop .switch:focus-within{opacity:1}
+  .menu-toggle{display:none}
+
+  /* En un móvil de verdad: el prototipo mobile ocupa toda la pantalla, sin marco ni barra de estado falsa,
+     y las opciones del visor se esconden en un botón pequeño arriba a la derecha */
+  @media (max-width:600px){
+    html,body{height:100dvh}
+    body.mobile{background:#fff}
+    body.mobile .stage{display:block}
+    body.mobile .scaler{position:static}
+    body.mobile .scaler,body.mobile .device,body.mobile .device .screen{width:100%!important;height:100dvh!important;transform:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;background:none}
+    body.mobile .device .status{display:none}
+    .menu-toggle{display:grid;place-items:center;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:11;width:32px;height:32px;border:0;border-radius:50%;background:rgba(27,31,30,.55);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
+    .menu-toggle svg{width:18px;height:18px}
+    .menu-toggle:focus-visible{outline:3px solid #F0A500;outline-offset:2px}
+    .switch{display:none;left:auto;right:12px;bottom:auto;top:calc(env(safe-area-inset-top) + 52px);transform:none;flex-direction:column;align-items:stretch;border-radius:16px;padding:6px;min-width:220px}
+    body.menu-open .switch{display:flex}
+    body.desktop .switch{opacity:1}
+    .switch .sep{width:auto;height:1px;margin:4px 6px}
+    .results #results-toggle{display:none}
+    .results-menu{display:flex;position:static;min-width:0;padding:0;background:none;box-shadow:none}
+    .results-menu::before{content:"Resultados";color:#E6ECEB;opacity:.65;font-size:12px;padding:4px 16px 2px}
+  }
 </style>
 </head>
 <body>
@@ -55,7 +77,8 @@
     <iframe id="frame" title="Prototipo Letras a Palabras"></iframe></div></div>
 </div></div>
 
-<nav class="switch" aria-label="Device">
+<button class="menu-toggle" id="menu-toggle" aria-label="Opciones del prototipo" aria-expanded="false" aria-controls="switch"><svg viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button>
+<nav class="switch" id="switch" aria-label="Device">
   <button data-d="mobile"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke="currentColor" stroke-width="1.5"/></svg>Mobile</button>
   <button data-d="tablet"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="2.5" width="17" height="19" rx="2.5" stroke="currentColor" stroke-width="1.5"/></svg>Tablet</button>
   <button data-d="desktop"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4" width="19" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20.5h8M12 17v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Desktop</button>
@@ -81,8 +104,9 @@
   const DEVICES = ['mobile', 'tablet', 'desktop'];
   let current = null;
 
+  const compact = matchMedia('(max-width:600px)');
   function fit() {
-    if (current === 'desktop') return;
+    if (current === 'desktop' || (compact.matches && current === 'mobile')) { scaler.style.transform = ''; return; }
     const w = device.offsetWidth, h = device.offsetHeight;
     const margin = 32, bottomBar = 84;
     const s = Math.min(1, (innerWidth - margin * 2) / w, (innerHeight - margin - bottomBar) / h);
@@ -94,9 +118,9 @@
     if (d === current) return;
     current = d;
     scaler.style.transform = '';
-    document.body.className = d;
+    document.body.className = d + (document.body.classList.contains('menu-open') ? ' menu-open' : '');
     device.className = 'device ' + d;
-    frame.src = d + '.html?v=20261210g'; // subir v al cambiar CSS o JS para evitar la caché
+    frame.src = d + '.html?v=20261211c'; // subir v al cambiar CSS o JS para evitar la caché
     document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
     if (location.hash !== '#' + d) history.replaceState(null, '', '#' + d);
     requestAnimationFrame(fit);
@@ -108,11 +132,20 @@
   document.querySelector('.switch').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b === toggle) return setOpen(!results.classList.contains('open'));
-    if (b.dataset.k) { frame.contentWindow.demoResult(Number(b.dataset.k), b.dataset.h != null ? Number(b.dataset.h) : undefined); return setOpen(false); }
-    if (b.dataset.d) show(b.dataset.d);
+    if (b.dataset.k) { frame.contentWindow.demoResult(Number(b.dataset.k), b.dataset.h != null ? Number(b.dataset.h) : undefined); setMenu(false); return setOpen(false); }
+    if (b.dataset.d) { show(b.dataset.d); setMenu(false); }
   });
-  document.addEventListener('click', e => { if (!results.contains(e.target)) setOpen(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  // Botón pequeño (solo en móvil) que abre y cierra las opciones
+  const menuToggle = document.getElementById('menu-toggle');
+  const setMenu = o => { document.body.classList.toggle('menu-open', o); menuToggle.setAttribute('aria-expanded', o); };
+  menuToggle.addEventListener('click', e => { e.stopPropagation(); setMenu(!document.body.classList.contains('menu-open')); });
+  document.addEventListener('click', e => {
+    if (!results.contains(e.target)) setOpen(false);
+    if (!e.target.closest('.switch')) setMenu(false);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setOpen(false); setMenu(false); } });
+  addEventListener('blur', () => { setOpen(false); setMenu(false); }); // al tocar dentro del prototipo
+  compact.addEventListener('change', fit);
   addEventListener('resize', fit);
   addEventListener('hashchange', () => show(location.hash.slice(1)));
   show(location.hash.slice(1) || 'mobile');
