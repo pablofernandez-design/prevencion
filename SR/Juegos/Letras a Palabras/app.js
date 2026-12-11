@@ -93,10 +93,8 @@ function renderHome() {
       <div class="rule">Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas sin usar pistas.</div>
       <button class="link" type="button">Ver todas mis partidas <img src="assets/chevron-white.svg" alt=""></button></section>`;
   const nueva = `<section class="acard"><span class="over">Nueva partida</span>
-      <p>8 palabras por descubrir. La letra central va en todas y puedes probar las veces que quieras.</p>
       <h3 id="dif">Elige la dificultad</h3>
       <div class="seg" role="group" aria-labelledby="dif">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div>
-      <span class="nota-dif">Fácil: de 3 a 6 letras y 8 pistas. Medio: de 4 a 8 letras y 4 pistas. Difícil: de 5 a 10 letras y 2 pistas.</span>
       <button class="btn btn-primary btn-lg cta" data-act="start">Comenzar partida</button></section>`;
   const como = `<section class="acard"><span class="over">¿Cómo jugar?</span>
       <p>¿Primera vez? Te explicamos cómo formar palabras, cómo pedir la definición como pista y cómo se ganan los puntos.</p>
