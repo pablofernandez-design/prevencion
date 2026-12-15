@@ -141,7 +141,9 @@ body[data-device="mobile"] .home .col-l,body[data-device="mobile"] .home .col-r{
 /* La pantalla de juego ocupa justo el alto de la ventana: la caja verde mantiene
    siempre la misma altura, aparezcan o no la pista y los avisos. */
 .screen.is-game{height:100dvh;min-height:0}
-body[data-device="mobile"] .screen.is-game{height:max(100dvh, 720px)}
+/* mobile: cabecera + juego llenan exactamente la pantalla (el pie queda justo debajo) y todo se
+   adapta al alto disponible, para que progreso, enunciado, palabra, pista y aviso se vean sin scroll */
+body[data-device="mobile"] .screen.is-game{height:calc(100dvh + 32px)}
 body[data-device="tablet"] .screen.is-game{height:max(100dvh, 900px)}
 body[data-device="desktop"] .screen.is-game{height:max(100dvh, 640px)}
 .card-dark{min-height:0;overflow:hidden}
@@ -190,7 +192,6 @@ body[data-device="tablet"] .aviso,body[data-device="desktop"] .aviso{padding:12p
 .ficha.c{background:var(--primary-500);border-color:var(--primary-500);color:var(--white)}
 .ficha:hover:not(:disabled){border-color:var(--primary-500)}
 .ficha:active:not(:disabled){transform:scale(.96)}
-.ayuda{font-size:14px;line-height:20px;color:var(--neutral-700)}
 .acciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:520px}
 body[data-device="mobile"] .acciones{max-width:none}
 body[data-device="mobile"] .fichas{--fw:68px;gap:12px}
@@ -306,3 +307,20 @@ body[data-device="mobile"] .hero .portada{max-width:none}
 .cta-bar .acard .cta{width:100%;margin-top:16px}
 .cta-bar .acard h3{margin-top:8px}
 body[data-device="tablet"] .cta-bar .acard{padding:24px 32px calc(24px + env(safe-area-inset-bottom))}
+
+/* Mobile: tamaños según el alto de la pantalla para que el juego quepa entero sin scroll */
+body[data-device="mobile"] .card-dark{padding:12px 16px 16px}
+body[data-device="mobile"] .cuerpo{gap:clamp(8px, 1.6dvh, 16px);padding-block:clamp(8px, 2.4dvh, 24px)}
+body[data-device="mobile"] .cuerpo .casillas{margin-top:0}
+body[data-device="mobile"] .zona{padding:clamp(12px, 2.4dvh, 24px) 16px;gap:clamp(10px, 1.8dvh, 16px)}
+body[data-device="mobile"] .fichas{--fw:clamp(38px, 7.6dvh, 68px);--fg:clamp(8px, 1.4dvh, 12px);gap:var(--fg);max-width:calc(var(--fw) * 4 + var(--fg) * 3 + 1px)}
+body[data-device="mobile"] .ficha{font-size:calc(var(--fw) * .53)}
+body[data-device="mobile"] .acciones{gap:clamp(8px, 1.4dvh, 12px)}
+body[data-device="mobile"] .cuerpo{justify-content:safe center}
+/* Móviles bajos (navegador con barras): textos y botones algo más compactos */
+@media (max-height:620px){
+  body[data-device="mobile"] .pista,body[data-device="mobile"] .aviso{font-size:14px;line-height:20px}
+  body[data-device="mobile"] .pista-txt small{font-size:12px;line-height:16px}
+  body[data-device="mobile"] .acciones .btn{height:36px}
+  body[data-device="mobile"] .card-dark{padding-bottom:12px}
+}

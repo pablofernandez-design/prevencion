@@ -209,7 +209,6 @@ function renderGame() {
       </section>
       <section class="zona" aria-label="Letras">
         <div class="fichas">${fichas}</div>
-        <p class="ayuda">La ${CENTRAL} va en todas las palabras</p>
         ${acciones}
       </section>
     </main>${footer()}</div>`;
