@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business Agent · Demo clientes (prototipo)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="proto-bar" aria-label="Controles del prototipo">
+    <strong>Prototipo</strong>
+    <label>Inicio
+      <select id="inicio">
+        <option value="intermedia">Sin lista de clientes</option>
+        <option value="lista">Con lista de clientes</option>
+      </select>
+    </label>
+    <label>Caso del cliente
+      <select id="escenario">
+        <option value="nuevo">Cliente nuevo</option>
+        <option value="activa">Ya tiene una demo activa</option>
+        <option value="cliente">Ya es cliente</option>
+      </select>
+    </label>
+    <label>Datos de contacto de CaixaBank
+      <select id="prefill">
+        <option value="si">Llegan rellenados</option>
+        <option value="no">No llegan</option>
+      </select>
+    </label>
+    <button type="button" id="reiniciar">Reiniciar</button>
+  </div>
+  <header class="ba-header"><img src="assets/logo-vidacaixa-blanco.svg" alt="VidaCaixa"></header>
+  <main id="app" class="contenido" tabindex="-1"></main>
+  <script src="app.js"></script>
+</body>
+</html>
