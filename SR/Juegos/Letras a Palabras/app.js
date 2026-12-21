@@ -34,8 +34,8 @@ const LEVELS = {
   'Medio':   { pistas: 4, words: ['RATA', 'RISA', 'TARTA', 'TAREA', 'SIRENA', 'TIERRA', 'SERENATA', 'ARRASTRE'] },
   'Difícil': { pistas: 2, words: ['ARENA', 'ANTENA', 'TERNERA', 'SERENATA', 'RESTANTE', 'ARTESANIA', 'ESTANTERIA', 'ENTRENARAS'] },
 };
-// Otras palabras válidas con estas letras (diccionario de muestra del prototipo)
-const VALID = new Set(Object.keys(DEF).concat([
+// Palabras válidas: diccionario libre de español (assets/palabras.js) + lista de muestra de respaldo
+const VALID = new Set(Object.keys(DEF).concat(window.PALABRAS_VALIDAS || [], [
   'ATA', 'ARA', 'ESA', 'ERA', 'RIA', 'ASTA', 'ARTE', 'ANTE', 'ATAR', 'ARAR', 'AREA', 'RANA', 'SANA', 'SETA', 'TASA', 'TARA', 'TIRA',
   'ANTES', 'RATAS', 'TIRAR', 'SANAR', 'ENTRA', 'RENTA', 'TESTA', 'SARTEN', 'ARENAS', 'TAREAS', 'ENTRAR', 'RENTAR', 'ATENTA', 'TETERA',
   'ESTERA', 'SERENA', 'ARISTA', 'ANTENAS', 'TIERRAS', 'ARTISTA', 'ESTRENA', 'ENTRANTE', 'ARTISTAS', 'SARTENES', 'TERNERAS',
@@ -362,7 +362,8 @@ function check() {
   const word = WORDS[g.i];
   if (g.phase !== 'play' || g.typed.length !== word.w.length) return;
   const typed = g.typed.join('');
-  if (typed === word.w || isValid(typed)) { // vale cualquier palabra válida, con o sin pista
+  const repetida = g.found.includes(typed);
+  if (!repetida && (typed === word.w || isValid(typed))) { // vale cualquier palabra válida, con o sin pista
     g.phase = 'correct';
     g.results[g.i] = 'ok';
     g.found[g.i] = typed;
@@ -374,9 +375,13 @@ function check() {
   // sin límite de intentos ni contador; el fallo no muestra la pista
   g.tries++;
   const left = g.pistas - g.hints;
+  // el mensaje dice por qué no vale: no lleva la A, ya está encontrada o no está en el diccionario
+  const causa = !typed.includes(CENTRAL) ? `Tiene que llevar la ${CENTRAL}.`
+    : repetida ? 'Esa ya la has encontrado.'
+    : 'No tenemos esa palabra en el diccionario.';
   g.aviso = g.tries > 3 && !g.hint && left > 0
-    ? 'Esa palabra no es válida. Si te atascas, pide una pista.'
-    : 'Esa palabra no es válida. Prueba de nuevo.';
+    ? `${causa} Si te atascas, pide una pista.`
+    : `${causa} Prueba con otra.`;
   g.typed = [];
   render();
   document.getElementById('casillas')?.classList.add('shake');
