@@ -71,7 +71,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 /* ---------- comunes ---------- */
 function header(back) {
-  const showBack = back && !(DEVICE === 'mobile' && state.view === 'home');
+  const showBack = back && state.view !== 'home'; // el inicio no lleva flecha (Figma propuesta C)
   return `<header class="app-header">
     ${showBack ? '<button class="back" data-act="home" aria-label="Volver"><img src="assets/arrow-left.svg" alt=""></button>' : ''}
     <h1>Letras a Palabras</h1></header>`;
@@ -82,32 +82,22 @@ function footer() {
 }
 const coin = size => `<span class="coin" style="--coin:${size}px"><img src="assets/star-coin.svg" alt=""></span>`;
 
-/* ---------- inicio ---------- */
+/* ---------- inicio: propuesta C «Marcador en la hoja» (Figma 4837:250 mobile, 4837:673 tablet, 4837:862 desktop) ---------- */
+const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderHome() {
-  // Portada de Figma (4473:95461); el fondo verde del hero rellena lo que sobre según el tamaño
-  const hero = `<div class="hero"><img class="portada" src="assets/portada.svg" alt="" aria-hidden="true"></div>`;
-  const title = `<div class="home-title"><h2>Letras a Palabras</h2>
-      <p>Descubre 8 palabras con 7 letras. Un rato para ejercitar el lenguaje y la memoria.</p></div>`;
-  const points = `<section class="points-card" aria-label="Tus puntos">
-      <div class="top">${coin(52)}<div><b>${state.totalPoints} puntos</b><span>acumulados en ${state.totalGames} partidas</span></div></div>
-      <div class="rule">Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas sin usar pistas.</div>
-      <button class="link" type="button">Ver todas mis partidas <img src="assets/chevron-white.svg" alt=""></button></section>`;
-  const nueva = `<section class="acard"><span class="over">Nueva partida</span>
-      <h3 id="dif">Elige la dificultad</h3>
-      <div class="seg" role="group" aria-labelledby="dif">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div>
-      <button class="btn btn-primary btn-lg cta" data-act="start">Comenzar partida</button></section>`;
-  const como = `<section class="acard"><span class="over">¿Cómo jugar?</span>
-      <p>¿Primera vez? Te explicamos cómo formar palabras, cómo pedir la definición como pista y cómo se ganan los puntos.</p>
-      <button class="btn btn-secondary btn-lg cta" data-act="help">Ver instrucciones</button></section>`;
-
-  let body;
-  if (DEVICE === 'desktop') body = `<div class="col-l">${hero}${points}</div><div class="col-r">${title}${nueva}${como}</div>`;
-  else if (DEVICE === 'tablet') body = `<div class="col-l">${hero}</div><div class="col-r">${title}${points}${como}</div>`;
-  else body = `${hero}${title}${points}${como}`;
-
-  // Mobile y tablet: la card «Nueva partida» entera (dificultad + botón) fija abajo, a todo el ancho
-  const bar = DEVICE === 'desktop' ? '' : `<div class="cta-bar">${nueva}</div>`;
-  return `<div class="screen">${header(true)}<main class="home">${body}</main>${bar}${footer()}</div>`;
+  // Portada de Figma (4473:95461) sobre verde; los puntos van en la primera fila de la hoja
+  const portada = `<div class="portada-zona"><img class="portada" src="assets/portada.svg" alt="" aria-hidden="true"></div>`;
+  const hoja = `<section class="hoja" aria-label="Nueva partida">
+      ${DEVICE === 'desktop' ? '' : '<span class="asa" aria-hidden="true"></span>'}
+      <div class="mis-puntos">${coin(40)}<div class="mp-txt"><b>${state.totalPoints} puntos</b><span>${state.totalGames} partidas</span></div>
+        <button class="btn-link" type="button">Ver mi puntuación ${CHEVRON}</button></div>
+      <hr class="sep">
+      <div class="hoja-title"><h2>Letras a Palabras</h2><p>8 palabras con las mismas 7 letras.</p></div>
+      <div class="seg" role="group" aria-label="Dificultad">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div>
+      <button class="btn btn-primary btn-lg cta" data-act="start">Comenzar partida</button>
+      <button class="btn-link como" type="button" data-act="help">¿Cómo se juega?</button>
+    </section>`;
+  return `<div class="screen is-home">${header(true)}<main class="home-c">${portada}${hoja}</main>${DEVICE === 'desktop' ? footer() : ''}</div>`;
 }
 
 /* ---------- juego ---------- */

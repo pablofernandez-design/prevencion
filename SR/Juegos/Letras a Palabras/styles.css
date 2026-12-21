@@ -333,3 +333,39 @@ body[data-device="mobile"] .cuerpo{justify-content:safe center}
   body[data-device="mobile"] .acciones .btn{height:36px}
   body[data-device="mobile"] .card-dark{padding-bottom:12px}
 }
+
+/* ================= INICIO · propuesta C: portada en verde + hoja con los puntos arriba ================= */
+.screen.is-home{height:100dvh;min-height:0}
+.home-c{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--primary-500)}
+.portada-zona{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.portada-zona .portada{width:100%;max-width:390px;max-height:100%}
+.hoja{background:var(--white);border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);padding:12px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.hoja > *{width:100%}
+.hoja .asa{align-self:center;width:40px;height:4px;border-radius:2px;background:var(--primary-100)}
+.mis-puntos{display:flex;align-items:center;gap:12px}
+.mp-txt{flex:1;display:flex;flex-direction:column}
+.mp-txt b{font-size:20px;line-height:28px;font-weight:500;color:var(--neutral-900)}
+.mp-txt span{font-size:14px;line-height:20px;color:var(--neutral-700)}
+.btn-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;padding:8px 0;color:var(--primary-500);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer}
+.btn-link svg{width:24px;height:24px}
+.btn-link.como{font-size:16px;line-height:24px}
+.hoja .sep{border:0;height:1px;background:var(--neutral-200);margin:0}
+.hoja-title h2{font-size:26px;line-height:34px;font-weight:400;color:var(--neutral-900)}
+.hoja-title p{margin-top:4px;font-size:16px;line-height:24px;color:var(--neutral-700)}
+.hoja .cta{width:100%}
+/* tablet: portada más grande y contenido de la hoja centrado en 560 */
+body[data-device="tablet"] .portada-zona .portada{max-width:585px}
+body[data-device="tablet"] .hoja{border-radius:32px 32px 0 0;padding:16px 32px calc(40px + env(safe-area-inset-bottom));gap:20px;align-items:center}
+body[data-device="tablet"] .hoja > :not(.asa){max-width:560px}
+/* desktop: dos columnas a toda la altura entre header y footer */
+/* el panel verde ocupa toda la altura; la card se ajusta a su contenido y va centrada en vertical */
+body[data-device="desktop"] .home-c{display:grid;grid-template-columns:minmax(0,1fr) 480px;align-items:stretch;gap:40px;padding:40px 80px;background:none}
+body[data-device="desktop"] .portada-zona{background:var(--primary-500);border-radius:24px}
+body[data-device="desktop"] .portada-zona .portada{max-width:624px}
+body[data-device="desktop"] .hoja{align-self:center;height:auto;width:480px;border-radius:24px;box-shadow:var(--shadow-sm);padding:32px;gap:20px;justify-content:center}
+@media (max-height:700px){
+  body[data-device="mobile"] .hoja{gap:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  body[data-device="mobile"] .hoja-title h2{font-size:22px;line-height:28px}
+}
+body[data-device="desktop"] .screen.is-home{height:max(100dvh, 640px)}
+body[data-device="tablet"] .screen.is-home{height:max(100dvh, 900px)}
