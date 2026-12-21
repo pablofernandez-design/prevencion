@@ -264,7 +264,16 @@ body[data-device="desktop"] .res-acciones .btn{flex:1}
 .num-badge{flex:none;width:32px;height:32px;border-radius:50%;background:var(--primary-500);color:var(--white);display:grid;place-items:center;font-size:16px;font-weight:500}
 .paso .coin{--coin:32px}
 .help-cta{width:326px}
-body[data-device="desktop"] .pasos{grid-template-columns:repeat(3,410px);gap:24px}
+/* Desktop: portada a la izquierda (como el inicio) y los 5 pasos en una card con separadores */
+body[data-device="desktop"] .help{display:grid;grid-template-columns:400px minmax(0,800px);column-gap:40px;align-content:start;justify-content:start}
+body[data-device="desktop"] .help .col-l{position:sticky;top:40px;align-self:start}
+body[data-device="desktop"] .help .col-r{display:grid;gap:32px;align-content:start}
+body[data-device="desktop"] .help-title h2{font-size:56px;line-height:64px;font-weight:400;color:var(--neutral-900)}
+body[data-device="desktop"] .pasos{gap:0;background:var(--white);border-radius:24px;padding:8px 32px}
+body[data-device="desktop"] .paso{border-radius:0;padding:24px 0;gap:24px;align-items:center}
+body[data-device="desktop"] .paso + .paso{border-top:1px solid var(--neutral-200)}
+body[data-device="desktop"] .paso h3{font-size:20px;line-height:28px}
+body[data-device="desktop"] .paso .num-badge{width:48px;height:48px;font-size:20px}
 body[data-device="mobile"] .help{padding:24px 16px 40px;gap:16px}
 body[data-device="mobile"] .pasos{gap:12px}
 body[data-device="mobile"] .paso{padding:16px}

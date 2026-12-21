@@ -291,23 +291,23 @@ function fireConfetti() {
   fire({ disableForReducedMotion: true });
 }
 
-/* ---------- instrucciones (Figma 4340:12690) ---------- */
+/* ---------- instrucciones (Figma 4340:12690): solo informativa, se vuelve con la flecha ---------- */
 const STEPS = [
-  ['8 palabras por partida', 'Según el nivel, las palabras tienen de 3 a 6 letras (fácil), de 4 a 8 (medio) o de 5 a 10 (difícil). Al empezar solo sabes cuántas letras tiene.'],
-  ['Forma la palabra', 'Toca las letras en orden para formar la palabra. La letra marcada en verde tiene que estar en todas las palabras. Puedes repetir las letras varias veces en la palabra. Usa «Borrar» para corregir y «Mezclar letras» para verlas en otro orden.'],
-  ['Pide una pista', 'Si no se te ocurre, pulsa «Pista» y verás la definición de una palabra posible, aunque vale cualquier otra. Tienes 8 pistas en fácil, 4 en medio y 2 en difícil.'],
-  ['Prueba las veces que quieras', 'Si la palabra no vale, se borra y puedes volver a probar. Con la pista abierta, «Solución» te enseña la palabra, pero cuenta como fallo.'],
-  ['Gana puntos', 'Ganas 1 punto si aciertas 6 de las 8 palabras, y 1 punto extra si las aciertas todas sin usar pistas.'],
+  ['8 palabras por partida', 'Busca 8 palabras. Solo sabes cuántas letras tiene cada una. A mayor dificultad, palabras más largas.'],
+  ['Forma la palabra', 'Toca las letras en orden. La letra destacada en verde está en todas las palabras. Puedes repetir letras.'],
+  ['Pide una pista', 'Si te atascas, pulsa «Pista» y verás una definición. Tienes 8 pistas en fácil, 4 en medio y 2 en difícil.'],
+  ['Prueba las veces que quieras', 'Si la palabra no vale, se borra y puedes volver a probar. «Solución» te enseña la palabra, pero cuenta como fallo.'],
+  ['Gana puntos', 'Ganas 1 punto si aciertas 6 de las 8 palabras. Si aciertas las 8 sin pistas, ganas 1 punto adicional.'],
 ];
 function renderHelp() {
-  const pasos = STEPS.map(([t, b], i) => `<li class="paso">${i === 4 ? coin(32) : `<span class="num-badge">${i + 1}</span>`}
+  const pasos = STEPS.map(([t, b], i) => `<li class="paso">${i === 4 ? coin(DEVICE === 'desktop' ? 48 : 32) : `<span class="num-badge">${i + 1}</span>`}
       <div><h3>${t}</h3><p>${b}</p></div></li>`).join('');
-  return `<div class="screen">${header(true)}
-    <main class="help">
-      <div class="help-title"><h2>Cómo jugar</h2></div>
-      <ol class="pasos">${pasos}</ol>
-      <button class="btn btn-primary btn-lg help-cta" data-act="start">Comenzar partida</button>
-    </main>${footer()}</div>`;
+  const main = DEVICE === 'desktop'
+    // Desktop: misma rejilla que el inicio (portada a la izquierda) y los pasos en una sola card
+    ? `<main class="help"><div class="col-l"><div class="hero"><img class="portada" src="assets/portada.svg" alt="" aria-hidden="true"></div></div>
+      <div class="col-r"><div class="help-title"><h2>Cómo jugar</h2></div><ol class="pasos">${pasos}</ol></div></main>`
+    : `<main class="help"><div class="help-title"><h2>Cómo jugar</h2></div><ol class="pasos">${pasos}</ol></main>`;
+  return `<div class="screen">${header(true)}${main}${footer()}</div>`;
 }
 
 /* ---------- render ---------- */
