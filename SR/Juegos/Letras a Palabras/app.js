@@ -70,6 +70,7 @@ const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- comunes ---------- */
+const plural = (n, palabra) => `${n} ${palabra}${n === 1 ? '' : 's'}`;
 function header(back) {
   const showBack = back && state.view !== 'home'; // el inicio no lleva flecha (Figma propuesta C)
   return `<header class="app-header">
@@ -89,11 +90,12 @@ function renderHome() {
   const portada = `<div class="portada-zona"><img class="portada" src="assets/portada.svg" alt="" aria-hidden="true"></div>`;
   const hoja = `<section class="hoja" aria-label="Nueva partida">
       ${DEVICE === 'desktop' ? '' : '<span class="asa" aria-hidden="true"></span>'}
-      <div class="mis-puntos">${coin(40)}<div class="mp-txt"><b>${state.totalPoints} puntos</b><span>${state.totalGames} partidas</span></div>
+      <div class="mis-puntos">${coin(40)}<div class="mp-txt"><b>${plural(state.totalPoints, 'punto')}</b><span>${plural(state.totalGames, 'partida')}</span></div>
         <button class="btn-link" type="button">Ver mi puntuación ${CHEVRON}</button></div>
       <hr class="sep">
-      <div class="hoja-title"><h2>Letras a Palabras</h2><p>8 palabras con las mismas 7 letras.</p></div>
-      <div class="seg" role="group" aria-label="Dificultad">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div>
+      <h2 class="hoja-title">Letras a Palabras</h2>
+      <div class="dificultad"><p id="dif">Selecciona la dificultad</p>
+      <div class="seg" role="group" aria-labelledby="dif">${['Fácil', 'Medio', 'Difícil'].map(d => `<button type="button" data-dif="${d}" aria-pressed="${d === state.difficulty}">${d}</button>`).join('')}</div></div>
       <button class="btn btn-primary btn-lg cta" data-act="start">Comenzar partida</button>
       <button class="btn-link como" type="button" data-act="help">¿Cómo se juega?</button>
     </section>`;
@@ -386,7 +388,7 @@ function solution() {
 }
 function next() {
   const g = state.game;
-  if (!g || state.view !== 'game') return;
+  if (!g || state.view !== 'game' || g.phase === 'play') return; // un «¡Correcto!» pendiente no salta la palabra de otra partida
   if (g.i === 7) {
     const k = g.results.filter(r => r === 'ok').length;
     state.totalPoints += resultCopy(k, g.hints).pts;
