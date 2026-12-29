@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo · Mi plan y Sueño</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="marco.css">
+</head>
+<body data-device="desktop">
+<!-- Barra del prototipo: no forma parte del diseño del Portal -->
+<div class="barra" role="toolbar" aria-label="Controles del prototipo">
+  <div class="grupo" role="group" aria-label="Pantalla">
+    <button data-pantalla="inicio" aria-pressed="true">Home</button>
+    <button data-pantalla="mi-plan" aria-pressed="false">Mi plan</button>
+  </div>
+  <div class="grupo dispositivos" role="group" aria-label="Dispositivo">
+    <button data-device="mobile" aria-pressed="false">Mobile</button>
+    <button data-device="tablet" aria-pressed="false">Tablet</button>
+    <button data-device="desktop" aria-pressed="true">Desktop</button>
+  </div>
+</div>
+<div class="escena"><div class="hueco"><iframe src="portal.html" title="Portal del Cliente"></iframe></div></div>
+<script src="marco.js"></script>
+</body>
+</html>

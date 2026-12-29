@@ -1,0 +1,16 @@
+@font-face { font-family: Aeonik; font-weight: 500; src: local('Aeonik Medium'), local('Aeonik-Medium'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; background: #D9DCDF; font: 500 14px/20px Aeonik, Inter, system-ui, sans-serif; }
+.barra { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 8px 16px; background: #333; color: #fff; }
+.grupo { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #4A4A4A; }
+.grupo button { font: inherit; color: inherit; background: none; border: 0; border-radius: 7px; padding: 6px 14px; min-height: 32px; cursor: pointer; }
+.grupo button:hover { background: #5C5C5C; }
+.grupo [aria-pressed=true], .grupo [aria-pressed=true]:hover { background: #fff; color: #333; }
+.grupo button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.escena { flex: 1; min-height: 0; display: grid; place-items: center; }
+.hueco { overflow: hidden; background: #F6F7F9; }
+[data-device=mobile] .hueco, [data-device=tablet] .hueco { border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,.2); }
+iframe { display: block; border: 0; transform-origin: 0 0; }
+/* En un móvil real se ve directamente a su tamaño */
+@media (max-width: 599px) { .dispositivos { display: none; } .hueco { border-radius: 0 !important; } }
