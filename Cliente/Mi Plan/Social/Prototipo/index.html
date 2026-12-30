@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo · Social</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="marco.css">
+</head>
+<body data-device="desktop">
+<!-- Barra del prototipo: no forma parte del diseño del Portal -->
+<div class="barra" role="toolbar" aria-label="Controles del prototipo">
+  <div class="grupo" role="group" aria-label="Pantalla">
+    <button data-pantalla="inicio" aria-pressed="true">Home</button>
+    <button data-pantalla="mi-plan" aria-pressed="false">Mi plan</button>
+    <button data-pantalla="social" aria-pressed="false">Social</button>
+  </div>
+  <div class="grupo casos">
+    <select data-ajuste="caso" aria-label="Caso">
+      <option value="con">Con actividades</option>
+      <option value="vacia">Sin actividades</option>
+      <option value="sin-zona">Sin ubicación</option>
+    </select>
+    <select data-ajuste="programas" aria-label="Programas">
+      <option value="social">Sin sueño</option>
+      <option value="sueno">Con sueño</option>
+    </select>
+    <select data-ajuste="mes" aria-label="Mes del programa">
+      <option value="1">Mes 1</option><option value="2">Mes 2</option><option value="3">Mes 3</option><option value="4">Mes 4</option>
+    </select>
+  </div>
+  <div class="grupo dispositivos" role="group" aria-label="Dispositivo">
+    <button data-device="mobile" aria-pressed="false">Mobile</button>
+    <button data-device="tablet" aria-pressed="false">Tablet</button>
+    <button data-device="desktop" aria-pressed="true">Desktop</button>
+  </div>
+</div>
+<div class="escena"><div class="hueco"><iframe src="portal.html" title="Portal del Cliente"></iframe></div></div>
+<script src="marco.js"></script>
+</body>
+</html>
