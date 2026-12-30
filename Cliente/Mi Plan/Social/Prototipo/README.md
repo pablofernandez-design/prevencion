@@ -44,7 +44,7 @@ Cualquier otro código enseña un error.
 - Los errores del código postal: «Escribe los 5 números del código postal.» y «No encontramos este código postal. Revísalo.»
 - «También cerca de ti» respeta la distancia del filtro (decidido el 30-12-2026). En Figma salen actividades a 5,6, 7 y 8 km con el filtro en 5 km: aquí hay que elegir 10 km para verlas.
 - «Cerca de ti, según tus intereses», que solo sale cuando no hay resultados, llega siempre hasta 10 km.
-- «Esta semana» son los próximos 7 días, porque hoy es domingo en el prototipo.
+- En el prototipo hoy es domingo 20 de diciembre de 2026 y las actividades van de enero a marzo de 2027. Por eso «Esta semana» y «Este fin de semana» no dan resultados. Para probar fechas, usa «Elegir fechas»: viene con la semana del 11 al 17 de enero.
 
 ## Excepción a los ADR de Qida
 

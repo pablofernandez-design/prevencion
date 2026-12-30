@@ -1,7 +1,7 @@
 /* Prototipo local. Todo el estado vive en memoria: al recargar la página, vuelve al principio. */
 
 const KM_INICIAL = 5;
-const FILTRO_VACIO = { cats: [], km: KM_INICIAL, fecha: 'todas', desde: '2026-12-21', hasta: '2026-12-27' };
+const FILTRO_VACIO = { cats: [], km: KM_INICIAL, fecha: 'todas', desde: '2027-01-11', hasta: '2027-01-17' };
 
 const estado = {
   hechas: new Set(),
